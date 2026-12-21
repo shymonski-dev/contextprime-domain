@@ -49,10 +49,16 @@ See [examples/contracts/domain_pack.yaml](examples/contracts/domain_pack.yaml) f
   runtime is responsible for mapping those onto its own internal enums.
 - The package stays lightweight on purpose. It does not import retrieval,
   agent, or API runtimes.
-- `contextprime_domain.registry.get_default_domain_registry()` can read
-  `DOMAIN_INCLUDE_BUILTIN` and `DOMAIN_SEARCH_PATHS` directly from the
-  environment. If `contextprime` is installed, it can also fall back to that
-  settings layer.
+- The Python API `contextprime_domain.registry.get_default_domain_registry()`
+  reads `DOMAIN_INCLUDE_BUILTIN` and `DOMAIN_SEARCH_PATHS` from the environment.
+  When those are unset, the API can use an installed ContextPrime host only if
+  it exposes `get_settings().domain`. Otherwise it keeps the standalone
+  defaults. Installing ContextPrime alone does not guarantee host settings
+  are available.
+- The CLI uses explicit options rather than the Python registry's environment
+  settings. For example, run
+  `contextprime-domain --search-path ./examples --no-builtin list-packs` to
+  list the contracts pack without the built-in legal pack.
 - The registry singleton is thread-safe; `get_default_domain_registry()` can
   be called concurrently from multiple threads.
 - All manifest-supplied regex patterns are validated at load time. Invalid
