@@ -1,5 +1,7 @@
 # contextprime-domain
 
+[![Standalone checks](https://github.com/shymonski-dev/contextprime-domain/actions/workflows/standalone.yml/badge.svg)](https://github.com/shymonski-dev/contextprime-domain/actions/workflows/standalone.yml)
+
 `contextprime-domain` is a standalone domain-pack platform for document RAG
 systems. It provides a lightweight way to define, validate, load, and inspect
 pluggable domain packs without coupling them to one specific retrieval or agent
@@ -84,9 +86,19 @@ contextprime-domain-repo/
 
 ## Verification
 
+The standalone CI matrix runs on Python 3.11 and 3.12. It installs the package
+with test and full version-comparison extras, checks dependency consistency, runs
+the unit tests, and exercises the installed CLI against the built-in legal pack
+and the local contracts example. No host runtime, service or provider credentials
+are required.
+
 ```bash
+python -m pip install '.[test,full]'
+python -m pip check
 python -m pytest -q
 python -m contextprime_domain --json list-packs
+contextprime-domain validate-pack ./examples/contracts
+contextprime-domain test-pack ./examples/contracts
 ```
 
 ## License

@@ -1,0 +1,44 @@
+name: Standalone checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  checks:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install standalone package and check dependencies
+        run: |
+          python -m pip install '.[test,full]'
+          python -m pip check
+      - name: Run unit tests
+        run: python -m pytest -q
+      - name: Smoke-test installed CLI outside source tree
+        run: |
+          cd "$RUNNER_TEMP"
+          python -m contextprime_domain --json list-packs | python -c 'import json, sys; assert any(pack["name"] == "legal" for pack in json.load(sys.stdin))'
+          contextprime-domain --json show-pack legal | python -c 'import json, sys; assert json.load(sys.stdin)["name"] == "legal"'
+          contextprime-domain --json validate-pack "$GITHUB_WORKSPACE/examples/contracts" | python -c 'import json, sys; assert json.load(sys.stdin)["valid"]'
+          contextprime-domain --json test-pack "$GITHUB_WORKSPACE/examples/contracts" | python -c 'import json, sys; report = json.load(sys.stdin); assert report["pack_name"] == "contracts"; assert any(dataset["name"] == "contract_eval" and dataset["samples"] > 0 for dataset in report["datasets"])'
